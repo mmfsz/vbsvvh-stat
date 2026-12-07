@@ -10,7 +10,12 @@ REPO = Path(__file__).resolve().parents[1]
 #: Datacard era tags, chronological.
 ERAS = ("2016preVFP", "2016postVFP", "2017", "2018",
         "2022", "2022EE", "2023", "2023BPix", "2024", "2025")
-RUNS = {"Run2": ERAS[:4], "Run3": ERAS[4:]}
+#: A whole run delivered already summed over its eras: its era tag in shapes.root -> the eras it sums.
+#: It takes the luminosity of those eras together and their luminosity-weighted luminosity uncertainty.
+SUMMED_RUNS = {"Run2": ERAS[:4], "Run3": ERAS[4:]}
+#: Era tags a shapes.root may carry: the eras, and the summed runs.
+ERA_TAGS = ERAS + tuple(SUMMED_RUNS)
+RUNS = {run: eras + (run,) for run, eras in SUMMED_RUNS.items()}
 #: Centre-of-mass energy tag of a nuisance name -> the eras it is correlated across.
 ENERGIES = {"13TeV": RUNS["Run2"], "13p6TeV": RUNS["Run3"]}
 #: Prefix of the nuisances specific to this analysis (its CMS analysis number).
@@ -46,6 +51,11 @@ class Analysis:
         self.lumi = {name: {"kappa": _str_keys(entry["kappa"]),
                             "description": entry.get("description")}
                      for name, entry in lumi["uncertainties"].items()}
+        # A summed run takes the luminosity of its eras that are implemented (in lumi.yaml)
+        for run, eras in SUMMED_RUNS.items():
+            implemented = [e for e in eras if e in self.luminosity]
+            if implemented:
+                self.luminosity[run] = sum(self.luminosity[e] for e in implemented)
         self.master = root / "systematics" / "systematics_master.yml"
 
     def nuisance_entry(self, name):
@@ -58,7 +68,18 @@ class Analysis:
         return None
 
     def lumi_kappas(self, era):
-        """``{nuisance: kappa}`` acting on ``era``."""
+        """``{nuisance: kappa}`` acting on ``era``.
+
+        For a summed run, the luminosity-weighted average over its eras of the eras' kappas,
+        an era a nuisance does not act on counting as 1: the kappa of the summed yield when
+        each era's share of it is its share of the luminosity.
+        """
+        if era in SUMMED_RUNS:
+            eras = [e for e in SUMMED_RUNS[era] if e in self.luminosity]
+            total = sum(self.luminosity[e] for e in eras)
+            per_era = {e: self.lumi_kappas(e) for e in eras}
+            names = {n for kappas in per_era.values() for n in kappas}
+            return {n: sum(self.luminosity[e] * per_era[e].get(n, 1.0) for e in eras) / total for n in names}
         year = self.year[era]
         return {n: e["kappa"][year] for n, e in self.lumi.items() if year in e["kappa"]}
 
@@ -90,7 +111,7 @@ def load_result(path, analysis):
     """A result YAML, with ``runs``/``fits`` left for :func:`resolve_runs` once eras are known."""
     path = Path(path).resolve()
     raw = load_yaml(path)
-    unknown = set(raw) - {"name", "channels", "signals", "runs", "fits", "impacts", "closure", "unblind"}
+    unknown = set(raw) - {"name", "channels", "signals", "runs", "fits", "impacts", "closure", "closure_file", "unblind"}
     if unknown:
         raise ConfigError(f"{path}: unknown key(s) {sorted(unknown)}")
     for key in ("name", "channels", "signals"):
@@ -123,11 +144,32 @@ def load_result(path, analysis):
         "runs": raw.get("runs") or {},
         "fits": raw.get("fits"),
         "impacts": raw.get("impacts") or {},
-        "closure": raw.get("closure") or {},
+        "closure": _closures(path, raw),
         "unblind": raw.get("unblind", False),
         "results_dir": results_dir,
         "work_dir": results_dir / "work",
     }
+
+
+def _closures(path, raw):
+    """``closure`` of the result, with the non-closures of ``closure_file`` added under it.
+
+    ``closure_file`` (JSON or YAML, relative to the result) is written by the analysis, e.g. a data-driven
+    closure from the data sidebands: ``{tag: {plane: {"delta": ..., "scheme": ..., ...}}}``. A value given
+    in ``closure`` wins over the file.
+    """
+    closure = {tag: dict(planes) for tag, planes in (raw.get("closure") or {}).items()}
+    if not raw.get("closure_file"):
+        return closure
+    file = Path(path.parent, raw["closure_file"])
+    for tag, planes in load_yaml(file).items():
+        for plane, entry in planes.items():
+            delta = entry.get("delta") if isinstance(entry, dict) else None
+            if isinstance(delta, bool) or not isinstance(delta, (int, float)):
+                raise ConfigError(f"{file}: {tag}/{plane} has no numeric 'delta'")
+            method = f"file {file.name}" + (f", scheme {entry['scheme']}" if entry.get("scheme") else "")
+            closure.setdefault(tag, {}).setdefault(plane, {"delta": float(delta), "method": method})
+    return closure
 
 
 def resolve_runs(overrides, eras_present):

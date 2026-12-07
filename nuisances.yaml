@@ -45,3 +45,37 @@ pdf_Higgs_qqbar: {core: true}
 QCDscale_ren_vbsvvh:
   core: true
   description: "QCD renormalization scale variation for VBS VVH signal (LHEScaleWeight[1]/[7]). Identically 1 for the signal, which is pure-EW at LO"
+
+# Lepton scale factors as delivered by the RDF: one total per flavour, correlated between eras.
+# Local addition (UF 3l), names to be agreed with the analysis contacts.
+CMS_eff_e:
+  description: "Electron reconstruction and identification scale factors (total, correlated between eras)"
+CMS_eff_m:
+  description: "Muon reconstruction, identification and isolation scale factors (total, correlated between eras)"
+
+# Local addition (UF 3l): the sources split by era in the CMS recommendations, kept as one nuisance per run
+# (all the eras of the run varied together), named with the energy tag like CMS_pileup_13TeV.
+CMS_scale_j_Absolute_13TeV:
+  description: "JES Absolute year-specific source, kept as one nuisance for all the eras of the run (13TeV)"
+CMS_scale_j_BBEC1_13TeV:
+  description: "JES BBEC1 year-specific source, kept as one nuisance for all the eras of the run (13TeV)"
+CMS_scale_j_EC2_13TeV:
+  description: "JES EC2 year-specific source, kept as one nuisance for all the eras of the run (13TeV)"
+CMS_scale_j_HF_13TeV:
+  description: "JES HF year-specific source, kept as one nuisance for all the eras of the run (13TeV)"
+CMS_scale_j_RelativeSample_13TeV:
+  description: "JES RelativeSample year-specific source, kept as one nuisance for all the eras of the run (13TeV)"
+CMS_scale_met_unclustered_energy_13TeV:
+  description: "MET unclustered energy scale, kept as one nuisance for all the eras of the run (13TeV)"
+CMS_scale_j_Absolute_13p6TeV:
+  description: "JES Absolute year-specific source, kept as one nuisance for all the eras of the run (13p6TeV)"
+CMS_scale_j_BBEC1_13p6TeV:
+  description: "JES BBEC1 year-specific source, kept as one nuisance for all the eras of the run (13p6TeV)"
+CMS_scale_j_EC2_13p6TeV:
+  description: "JES EC2 year-specific source, kept as one nuisance for all the eras of the run (13p6TeV)"
+CMS_scale_j_HF_13p6TeV:
+  description: "JES HF year-specific source, kept as one nuisance for all the eras of the run (13p6TeV)"
+CMS_scale_j_RelativeSample_13p6TeV:
+  description: "JES RelativeSample year-specific source, kept as one nuisance for all the eras of the run (13p6TeV)"
+CMS_scale_met_unclustered_energy_13p6TeV:
+  description: "MET unclustered energy scale, kept as one nuisance for all the eras of the run (13p6TeV)"

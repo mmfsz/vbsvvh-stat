@@ -29,6 +29,12 @@ One TH1 per era, region and process, with the sum of squared weights stored
 - **Eras**: `2016preVFP`, `2016postVFP`, `2017`, `2018`, `2024`, `2025`. All the eras
   of the channel go in the same file. `2022`, `2022EE`, `2023`, `2023BPix` are not
   implemented yet and are rejected.
+- **Summed runs**: a run can also be delivered already summed over its eras, as era `Run2`
+  (2016preVFP + 2016postVFP + 2017 + 2018) or `Run3` (its implemented eras, 2024 + 2025). Its
+  luminosity is that of its eras together, and each luminosity nuisance takes the
+  luminosity-weighted average of the eras' kappas. Era-tagged nuisances keep their era in the name
+  (`CMS_scale_j_Absolute_2017`), with the Run 2 yield varied by that era only. A run and its eras
+  cannot both be delivered. A summed run cannot be `split` or used in a `substitute`.
 - **Regions**: named freely. A region with one bin is a counting region; a region
   with several bins is fitted as a shape and needs the same binning in every era
   and for every process.
