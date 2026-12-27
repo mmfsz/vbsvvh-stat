@@ -7,7 +7,7 @@ from collections import namedtuple
 import numpy as np
 import uproot
 
-from .config import ANALYSIS_PREFIX, ENERGIES, ERAS, ConfigError
+from .config import ANALYSIS_PREFIX, ENERGIES, ERA_TAGS, ERAS, SUMMED_RUNS, ConfigError
 
 Hist = namedtuple("Hist", "values variances edges")
 
@@ -81,7 +81,7 @@ class Shapes:
 
     @property
     def eras(self):
-        return [e for e in ERAS if any(k[0] == e for k in self.hists)]
+        return [e for e in ERA_TAGS if any(k[0] == e for k in self.hists)]
 
     def regions(self, era=None):
         return sorted({k[1] for k in self.hists if era is None or k[0] == era})
@@ -130,7 +130,12 @@ def validate(channel, analysis, shapes=None):
     errors += [f"key does not follow <era>/<region>/<process>[__<nuisance>Up|Down]: {k}"
                for k in shapes.bad_keys]
     errors += [f"no Sumw2 stored (MC statistical uncertainty lost): {k}" for k in shapes.no_sumw2]
-    errors += [f"unknown era {e!r}" for e in sorted({k[0] for k in shapes.hists} - set(ERAS))]
+    errors += [f"unknown era {e!r}" for e in sorted({k[0] for k in shapes.hists} - set(ERA_TAGS))]
+    # A summed run already contains its eras: both would count the same events twice
+    for run, eras in SUMMED_RUNS.items():
+        overlap = [e for e in eras if e in shapes.eras]
+        if run in shapes.eras and overlap:
+            errors.append(f"summed run {run} and its era(s) {overlap} both delivered")
     errors += [f"era {e} is not implemented yet (no luminosity in lumi.yaml)"
                for e in shapes.eras if e not in analysis.luminosity]
     if not shapes.hists:
