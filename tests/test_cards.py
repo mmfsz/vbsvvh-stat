@@ -53,6 +53,8 @@ def test_era_sum_dilutes_era_tagged_and_sums_correlated_nuisances(tmp_path, monk
         h[f"{era}/SR/data_obs"] = 7.0
         h[f"{era}/SR/{SIG}__ps_fsrUp"] = y * fsr
         h[f"{era}/SR/{SIG}__ps_fsrDown"] = y / fsr
+    h[f"2017/SR/{SIG}__CMS_scale_met_unclustered_energy_2017Up"] = 1.1 * 1.04
+    h[f"2017/SR/{SIG}__CMS_scale_met_unclustered_energy_2017Down"] = 1.1 / 1.04
     h[f"2018/SR/{SIG}__CMS_scale_met_unclustered_energy_2018Up"] = 2.1 * 1.09
     h[f"2018/SR/{SIG}__CMS_scale_met_unclustered_energy_2018Down"] = 2.1 / 1.09
     ch = write_channel(tmp_path / "ch", "T", h)

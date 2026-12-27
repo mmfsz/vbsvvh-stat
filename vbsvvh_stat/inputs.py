@@ -210,6 +210,14 @@ def validate(channel, analysis, shapes=None):
                        and n not in shapes.nuisances(e, p)]
             if missing:
                 errors.append(f"{p}: correlated nuisance {n} missing in era(s) {missing}")
+        # Likewise a source with one nuisance per era: each era must carry its own.
+        for key in sorted({analysis.nuisance_entry(n) for n in carried} - {None}):
+            if "{era}" not in key:
+                continue
+            missing = [e for e in shapes.eras if p in shapes.processes(e)
+                       and key.format(era=e) not in shapes.nuisances(e, p)]
+            if missing:
+                errors.append(f"{p}: per-era nuisance {key} missing in era(s) {missing}")
 
     if abcd:
         for era in shapes.eras:

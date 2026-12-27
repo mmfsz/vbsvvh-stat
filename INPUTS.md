@@ -43,9 +43,14 @@ One TH1 per era, region and process, with the sum of squared weights stored
   only as the separator before a nuisance name.
 - **Nuisances**: only names from the analysis-wide list `nuisances.yaml` (CMS
   dictionary names where one exists). A source that is not correlated between eras
-  carries the era in its name (`CMS_scale_met_unclustered_energy_2018`); a source
-  correlated between eras has no era in its name and must be present in every era
-  of the process.
+  carries the era in its name (`CMS_scale_met_unclustered_energy_2018`, `CMS_res_j_2018`)
+  and each era of the process must carry its own. A source correlated between the eras
+  of a run but not between Run 2 and Run 3 ends in `_13TeV` (Run 2) or `_13p6TeV` (Run 3),
+  e.g. `CMS_scale_j_Absolute_13TeV`, and must be present in every era of that run. A
+  source correlated between all eras has neither and must be present in every era.
+  Jet energy scale: the sources `Absolute`, `BBEC1`, `EC2`, `FlavorQCD`, `HF`,
+  `RelativeBal` common to the eras are per run; the year-specific `Absolute`, `BBEC1`,
+  `EC2`, `HF`, `RelativeSample` are per era (`CMS_scale_j_Absolute_2018`).
   The nuisances marked `core: true` are carried by every channel; the others by the
   channels they apply to. To add a nuisance, see "Adding a nuisance" in the README.
   A nuisance named after the signal (`*_vbsvvh`) goes on the signal processes only.

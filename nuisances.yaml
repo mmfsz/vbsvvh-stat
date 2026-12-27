@@ -5,6 +5,9 @@
 # name needs a description, and is declared "custom" for the CMS name check. An
 # "{era}" entry the dictionary covers only for some eras gives the description for the others.
 #
+# "_13TeV" / "_13p6TeV" at the end of a name: correlated across the eras of Run 2 / Run 3 only.
+# For the common JES sources this follows the JERC guidance, until dedicated Run 3 uncertainties are available.
+#
 # A nuisance named after the signal ("*_vbsvvh") is carried by the signal processes only.
 #
 # "core: true" marks a nuisance every channel must carry: a combined result stops
@@ -20,18 +23,49 @@ CMS_btag_fixedWP_light_uncorrelated_{era}: {core: true}
 CMS_l1_ecal_prefiring: {core: true}
 CMS_pileup_13TeV: {core: true}
 CMS_pileup_13p6TeV: {core: true}
-CMS_res_j_13TeV: {core: true}
-CMS_res_j_13p6TeV: {core: true}
-CMS_scale_j_Absolute: {core: true}
+CMS_res_j_{era}:
+  core: true
+  description: "Jet energy resolution, uncorrelated between eras (the CMS dictionary has no entry yet for some Run 3 eras)"
+CMS_scale_j_Absolute_13TeV:
+  core: true
+  description: "Jet energy scale, absolute scale source common to all Run 2 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
+CMS_scale_j_Absolute_13p6TeV:
+  core: true
+  description: "Jet energy scale, absolute scale source common to all Run 3 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
 CMS_scale_j_Absolute_{era}: {core: true}
-CMS_scale_j_BBEC1: {core: true}
+CMS_scale_j_BBEC1_13TeV:
+  core: true
+  description: "Jet energy scale, barrel and first endcap source common to all Run 2 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
+CMS_scale_j_BBEC1_13p6TeV:
+  core: true
+  description: "Jet energy scale, barrel and first endcap source common to all Run 3 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
 CMS_scale_j_BBEC1_{era}: {core: true}
-CMS_scale_j_EC2: {core: true}
+CMS_scale_j_EC2_13TeV:
+  core: true
+  description: "Jet energy scale, second endcap source common to all Run 2 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
+CMS_scale_j_EC2_13p6TeV:
+  core: true
+  description: "Jet energy scale, second endcap source common to all Run 3 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
 CMS_scale_j_EC2_{era}: {core: true}
-CMS_scale_j_FlavorQCD: {core: true}
-CMS_scale_j_HF: {core: true}
+CMS_scale_j_FlavorQCD_13TeV:
+  core: true
+  description: "Jet energy scale, flavour response source common to all Run 2 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
+CMS_scale_j_FlavorQCD_13p6TeV:
+  core: true
+  description: "Jet energy scale, flavour response source common to all Run 3 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
+CMS_scale_j_HF_13TeV:
+  core: true
+  description: "Jet energy scale, forward region source common to all Run 2 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
+CMS_scale_j_HF_13p6TeV:
+  core: true
+  description: "Jet energy scale, forward region source common to all Run 3 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
 CMS_scale_j_HF_{era}: {core: true}
-CMS_scale_j_RelativeBal: {core: true}
+CMS_scale_j_RelativeBal_13TeV:
+  core: true
+  description: "Jet energy scale, relative balance source common to all Run 2 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
+CMS_scale_j_RelativeBal_13p6TeV:
+  core: true
+  description: "Jet energy scale, relative balance source common to all Run 3 eras; uncorrelated between Run 2 and Run 3 (JERC). The CMS dictionary has only the name correlated across all years"
 CMS_scale_j_RelativeSample_{era}: {core: true}
 CMS_scale_met_unclustered_energy_{era}:
   core: true

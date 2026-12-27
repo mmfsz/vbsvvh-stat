@@ -176,7 +176,9 @@ example the muon identification efficiency:
    `CMS_HIG26013_<channel>_<run>_abcd_closure`).
 2. **Correlation.** The name decides it: the same name is one nuisance, fully
    correlated wherever it appears, in every era and channel; different names are
-   independent. A source uncorrelated between eras carries the era in its name. The
+   independent. A source uncorrelated between eras carries the era in its name; one
+   correlated within a run but not between Run 2 and Run 3 ends in `_13TeV` or
+   `_13p6TeV` (`CMS_scale_j_Absolute_13TeV`). The
    muon identification scale factors have a systematic part correlated between eras
    (`CMS_eff_m_id_syst`) and a statistical part per era (`CMS_eff_m_id_stat_2018`, ...).
    The working point is not part of the name: as in the CMS dictionary, channels using
