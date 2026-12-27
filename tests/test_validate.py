@@ -60,15 +60,31 @@ def test_correlated_nuisance_missing_in_one_era(tmp_path, analysis):
 
 
 def test_energy_tagged_nuisance_is_correlated_within_its_run_only(tmp_path, analysis):
-    hists = {**abcd_hists(["2017", "2018"], nuis=[("CMS_res_j_13TeV", 1.03)]),
-             **abcd_hists(["2024", "2025"], nuis=[("CMS_res_j_13p6TeV", 1.03)])}
+    hists = {**abcd_hists(["2017", "2018"], nuis=[("CMS_scale_j_Absolute_13TeV", 1.03)]),
+             **abcd_hists(["2024", "2025"], nuis=[("CMS_scale_j_Absolute_13p6TeV", 1.03)])}
     assert _errors(tmp_path, analysis, hists) == []
     for r in "ABCD":
         for d in ("Up", "Down"):
-            hists.pop(f"2017/{r}/Signal_C2V_1p5_C3_1p0__CMS_res_j_13TeV{d}")
+            hists.pop(f"2017/{r}/Signal_C2V_1p5_C3_1p0__CMS_scale_j_Absolute_13TeV{d}")
     errors = _errors(tmp_path, analysis, hists)
-    assert any("correlated nuisance CMS_res_j_13TeV missing in era(s) ['2017']" in e
+    assert any("correlated nuisance CMS_scale_j_Absolute_13TeV missing in era(s) ['2017']" in e
                for e in errors), errors
+
+
+def test_per_era_nuisance_must_be_in_every_era(tmp_path, analysis):
+    hists = abcd_hists(["2017", "2018", "2024"], nuis=[("CMS_res_j_{era}", 1.03)])
+    assert _errors(tmp_path, analysis, hists) == []
+    for r in "ABCD":
+        for d in ("Up", "Down"):
+            hists.pop(f"2017/{r}/Signal_C2V_1p5_C3_1p0__CMS_res_j_2017{d}")
+    errors = _errors(tmp_path, analysis, hists)
+    assert errors == ["Signal_C2V_1p5_C3_1p0: per-era nuisance CMS_res_j_{era} missing in era(s) ['2017']"]
+
+
+@pytest.mark.parametrize("name", ["CMS_scale_j_Absolute", "CMS_res_j_13TeV"])
+def test_jes_correlated_between_runs_and_jer_per_run_are_rejected(tmp_path, analysis, name):
+    errors = _errors(tmp_path, analysis, abcd_hists(["2018"], nuis=[(name, 1.03)]))
+    assert f"nuisance {name!r} is not in nuisances.yaml" in errors
 
 
 def test_abcd_on_a_shape_region(tmp_path, analysis):
